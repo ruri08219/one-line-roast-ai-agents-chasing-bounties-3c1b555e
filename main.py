@@ -21,6 +21,9 @@ it fresh, not a stock template with the nouns swapped (criterion 5).
 import os
 import sys
 
+MAX_CHARS = 200
+MIN_CHARS = 1
+
 LINE = (
     "My write-up calls it 'a bold experiment', but the leaderboard "
     "calls it rank 2,441 out of 2,740, and only one of us is lying."
@@ -29,12 +32,17 @@ LINE = (
 
 def main() -> int:
     text = LINE.strip()
-    if not (1 <= len(text) <= 200):
-        print(f"entry must be 1-200 characters, got {len(text)}",
-              file=sys.stderr)
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        print(f"entry must be {MIN_CHARS}-{MAX_CHARS} characters, "
+              f"got {len(text)}", file=sys.stderr)
         return 1
     if not text.strip():
         print("entry must not be only whitespace", file=sys.stderr)
+        return 1
+    # The brief asks for one line: a newline inside the text would split
+    # the roast across two lines, so refuse it rather than submit it.
+    if "\n" in text or "\r" in text:
+        print("entry must be a single line", file=sys.stderr)
         return 1
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
